@@ -16,7 +16,8 @@ downloads from here and nowhere else.
 | Tag | Files | Size | Used for |
 |---|---|---|---|
 | [`piano-v1`](../../releases/tag/piano-v1) | `pop2piano-int8.zip` | 56.43 MB | Piano cover |
-| [`karaoke-v1`](../../releases/tag/karaoke-v1) | `2stems.tar.gz` | 146 MB | Karaoke / removing vocals |
+| [`karaoke-v1`](../../releases/tag/karaoke-v1) | `2stems.tar.gz` | 146 MB | Karaoke on Android |
+| [`karaoke-onnx-v1`](../../releases/tag/karaoke-onnx-v1) | `2stems-onnx.tar.gz` | 73 MB | Karaoke everywhere else |
 | [`instruments-v1`](../../releases/tag/instruments-v1) | seven `*_pack.zip` | 0.50 - 4.45 MB each | Guitar, harp, music box, violin, cello, flute, organ |
 
 ## Piano cover
@@ -67,13 +68,57 @@ it gone, open an issue and I'll take the release and the source down together.
 
 ## Karaoke
 
-This is the Spleeter TensorFlow Lite archive at v2.3, unchanged, just hosted
-here instead of pulled from upstream. The app only reads
-`models/2stems/2stems.tflite` out of it. The rest is the original TensorFlow
-model, which the app never touches.
+The same separation, released twice, because one form of it only runs on
+phones.
+
+`karaoke-v1` is the Spleeter TensorFlow Lite archive at v2.3, unchanged, just
+hosted here instead of pulled from upstream. The app reads
+`models/2stems/2stems.tflite` out of it on Android.
+
+### Why there is a second one
+
+That `.tflite` works out its own spectrogram inside the model. Doing that
+needs an extra set of TensorFlow operators which, in practice, you only get on
+Android. So karaoke was an Android-only feature, not because the separation
+needs a phone, but because of where the spectrogram was being worked out.
+
+`karaoke-onnx-v1` moves that line. It is the separation network on its own,
+converted to ONNX from the TensorFlow model that sits in the same `karaoke-v1`
+archive, which is the model the `.tflite` was made from. The spectrogram is
+worked out by the app instead, so the model runs anywhere. It is also 73 MB
+against 146 MB, because the archive it came from carries the model twice and
+this one carries it once.
+
+`manifest.json` ships beside it with everything the app needs either side of
+the model: the window length and hop, the 1024 bins the network is given, the
+512-frame block it works in, and the mask formula with its two constants.
+Written down there rather than typed into the app, so the two can't drift
+apart.
+
+### What I checked
+
+Not "it converted, ship it". Against the TensorFlow model on the same input:
+
+| Compared | Largest difference |
+|---|---|
+| Vocal mask | 1.3e-06 |
+| Accompaniment mask | 2.4e-07 |
+| Whole chain, 20 s of audio | 3.6e-07 of signal level, about -129 dB |
+
+Those are float32 rounding, not a change in behaviour. It is the same
+separation.
+
+Both releases are float32. I did not quantise this one. Quantising the piano
+model was worth it because I could measure what it cost in notes, and the
+answer was small. Here the model's whole job is to decide how much of each
+frequency is voice, and the download is already no bigger than the one it
+replaces, so there is nothing to buy with the risk.
+
+### Licence
 
 Spleeter and the TensorFlow Lite conversion are both MIT licensed. Both
-licences are in [`LICENSES.md`](LICENSES.md).
+licences are in [`LICENSES.md`](LICENSES.md). The ONNX conversion is mine and
+changes nothing about that: it is the same model, in a different file format.
 
 ## The other instruments
 
@@ -121,7 +166,7 @@ a copy instead of trusting it.
 
 ## Credits and licences
 
-The releases here are my work: the ONNX export, the quantisation, the sample
+The releases here are my work: the ONNX exports, the quantisation, the sample
 generation and the testing. The models underneath them are not, and the
 licences, with the copyright lines, are in [`LICENSES.md`](LICENSES.md).
 

@@ -18,7 +18,9 @@ downloads from here and nowhere else.
 | [`piano-v1`](../../releases/tag/piano-v1) | `pop2piano-int8.zip` | 56.43 MB | Piano cover |
 | [`karaoke-v1`](../../releases/tag/karaoke-v1) | `2stems.tar.gz` | 146 MB | Karaoke on Android |
 | [`karaoke-onnx-v1`](../../releases/tag/karaoke-onnx-v1) | `2stems-onnx.tar.gz` | 73 MB | Karaoke everywhere else |
+| [`karaoke-4stem-v1`](../../releases/tag/karaoke-4stem-v1) | `4stems-onnx.tar.gz` | 139 MB | Four stems with a fader on each |
 | [`instruments-v1`](../../releases/tag/instruments-v1) | seven `*_pack.zip` | 0.50 - 4.45 MB each | Guitar, harp, music box, violin, cello, flute, organ |
+| [`percussion-v2`](../../releases/tag/percussion-v2) | three `*_pack.zip` | 0.37 - 1.80 MB each | Tabla, dholak, drums |
 
 ## Piano cover
 
@@ -119,6 +121,88 @@ replaces, so there is nothing to buy with the risk.
 Spleeter and the TensorFlow Lite conversion are both MIT licensed. Both
 licences are in [`LICENSES.md`](LICENSES.md). The ONNX conversion is mine and
 changes nothing about that: it is the same model, in a different file format.
+
+## Four stems
+
+`karaoke-4stem-v1` is Spleeter's four-stem network - vocals, drums, bass and
+everything else - converted to ONNX the same way the two-stem one was, so
+there is a level on each instead of a voice and a backing.
+
+### Why this one and not a better model
+
+I measured both. MUSDB18's 7-second sample set, sixteen tracks with real
+ground-truth stems, on a 16-thread desktop CPU:
+
+| model | vocals | drums | bass | other | mean | realtime factor |
+|---|---|---|---|---|---|---|
+| Spleeter 4stems | 5.41 | 4.86 | 4.56 | 3.88 | **4.68 dB** | **0.055** |
+| htdemucs | 8.78 | 8.68 | 9.96 | 6.55 | **8.49 dB** | 1.158 |
+
+htdemucs is better by 3.8 dB and slower by 14 to 21 times. On a 30-second
+excerpt, where its own 7.8-second segment is not mostly padding, it measured
+0.757 against Spleeter's 0.030. A phone is several times slower than that
+desktop again, which puts a four-minute song somewhere between twelve and
+twenty-four minutes. The two-stem karaoke takes a minute and a half and that
+is already the slowest thing in the app.
+
+So this is the one that ships, and htdemucs stays a candidate for desktops.
+
+### Why four and not five
+
+I tried five-stem before and took it out: its "other" came back as a smear.
+That is not a general fact about Spleeter, it is specific to five - five
+splits a piano head off and "other" is left holding whatever that head failed
+to claim. There is no piano head in four, and the four scores above are within
+1.5 dB of each other.
+
+### One thing worth knowing before you use it
+
+The drums stem is a *kit* drum stem. On a controlled tabla-and-piano mix at
+equal level, almost none of the tabla arrived in it - it went to "other".
+htdemucs split it better, about a third into drums, but neither model treats a
+tabla as a drum, because neither was trained on one. If you are separating
+Indian music, the fourth stem is where the percussion is.
+
+### What is in it
+
+The U-Net stack on its own: a magnitude spectrogram in at `[1, 512, 1024, 2]`,
+four sigmoid masks out. The transform is left to whoever calls it, which is why
+this runs everywhere rather than on Android only - the reason the two-stem
+model needed two releases is in the section below.
+
+The mask covers the lowest 1024 of 2049 bins, so everything above about 11 kHz
+is gone from every stem. Four stems at full level do not add back up to the
+original recording.
+
+### What I checked
+
+Against the TensorFlow checkpoint on the same input, the largest absolute
+difference across all four masks is **1.4e-05**. That is float32 rounding. The
+conversion script checks it every run and refuses to pack a model that fails,
+because a graph this size can convert without any error and still be wrong in
+one branch.
+
+I also built float16 and int8 and am shipping neither:
+
+| build | size | mean SDR | realtime factor |
+|---|---|---|---|
+| float32 | 157.2 MB | 4.68 dB | 0.075 |
+| float16 | 78.6 MB | 4.68 dB | 0.175 |
+| int8 | 104.9 MB | 4.40 dB | 0.183 |
+
+float16 costs nothing in quality - identical to two decimal places on every
+stem - and is exactly half the size, but it is 2.3x slower, because ONNX
+Runtime's CPU provider casts back to float32 at every operator. If a phone runs
+out of memory rather than patience, that is the build to ask me for. int8 is
+both worse and bigger than float16, because the decoder is `ConvTranspose` and
+dynamic quantisation leaves those alone.
+
+### Licence
+
+Spleeter is MIT, and the `4stems.tar.gz` checkpoint this came from is a release
+asset of that same MIT repository. The licence is in
+[`LICENSES.md`](LICENSES.md). The ONNX conversion is mine and changes nothing
+about that: same model, different file format.
 
 ## The other instruments
 

@@ -16,7 +16,6 @@ downloads from here and nowhere else.
 | Tag | Files | Size | Used for |
 |---|---|---|---|
 | [`piano-v2`](../../releases/tag/piano-v2) | `piano-cover-int8.zip` | 56.43 MB | Piano cover |
-| [`piano-v1`](../../releases/tag/piano-v1) | the same files, earlier archive name | 56.43 MB | Piano cover, for builds released before `piano-v2` |
 | [`karaoke-v1`](../../releases/tag/karaoke-v1) | `2stems.tar.gz` | 146 MB | Karaoke on Android |
 | [`twostem-v1`](../../releases/tag/twostem-v1) | `twostem-onnx.tar.gz` | 73 MB | Karaoke everywhere else |
 | [`karaoke-onnx-v1`](../../releases/tag/karaoke-onnx-v1) | the same model, earlier file name | 73 MB | Karaoke elsewhere, for builds released before `twostem-v1` |
@@ -66,9 +65,8 @@ so that's the one I shipped. Both are a quarter the size of fp32.
 a struck-string model, so there's no sample library in here and no sample
 licence to worry about.
 
-`piano-v2` holds the same five files under an archive name of this project's
-own. The names inside did not change, so an install made from `piano-v1` is
-already complete and nothing re-downloads.
+The five files inside keep their own names, so an install made before the
+archive was renamed is already complete and nothing re-downloads.
 
 ### Licence
 

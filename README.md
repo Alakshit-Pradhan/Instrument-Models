@@ -74,11 +74,11 @@ already complete and nothing re-downloads.
 
 This model publishes no licence. There's no `LICENSE` file in its repository
 and none on its model page, so there's nothing granting permission to
-redistribute it. The ONNX files and the copy of the source under
-[`upstream/`](upstream) are both here without that permission, and I've asked
-for it. Its authors are named in `piano_model.json` inside the archive and in
-[`LICENSES.md`](LICENSES.md), because a model nobody has licensed is the last
-thing that should look like mine.
+redistribute it, and the ONNX files here are published without it. I've asked
+for that permission. The export, the quantisation and the piano sound are
+mine; the weights are not, and nothing here relicenses them - that is written
+down in [`LICENSES.md`](LICENSES.md). If the authors ask for it to come down,
+it comes down.
 
 Nothing here is relicensed by sitting in my repo. If one of the authors wants
 it gone, open an issue and I'll take the release and the source down together.
@@ -88,9 +88,9 @@ it gone, open an issue and I'll take the release and the source down together.
 The same separation, released twice, because one form of it only runs on
 phones.
 
-`karaoke-v1` is a TensorFlow Lite archive, unchanged, just hosted here instead
-of pulled from upstream. The app reads `models/2stems/2stems.tflite` out of it
-on Android.
+`karaoke-v1` is a TensorFlow Lite archive, unchanged, hosted here so the app
+depends on no one else's release staying up. The app reads
+`models/2stems/2stems.tflite` out of it on Android.
 
 ### Why there is a second one
 
@@ -158,17 +158,18 @@ ground-truth stems, on a 16-thread desktop CPU:
 
 | model | vocals | drums | bass | other | mean | realtime factor |
 |---|---|---|---|---|---|---|
-| this one | 5.41 | 4.86 | 4.56 | 3.88 | **4.68 dB** | **0.055** |
-| htdemucs | 8.78 | 8.68 | 9.96 | 6.55 | **8.49 dB** | 1.158 |
+| this one, a U-Net on spectrograms | 5.41 | 4.86 | 4.56 | 3.88 | **4.68 dB** | **0.055** |
+| a transformer working on the waveform | 8.78 | 8.68 | 9.96 | 6.55 | **8.49 dB** | 1.158 |
 
-htdemucs is better by 3.8 dB and slower by 14 to 21 times. On a 30-second
-excerpt, where its own 7.8-second segment is not mostly padding, it measured
-0.757 against this network's 0.030. A phone is several times slower than that
-desktop again, which puts a four-minute song somewhere between twelve and
-twenty-four minutes. The two-stem karaoke takes a minute and a half and that
-is already the slowest thing in the app.
+The transformer is better by 3.8 dB and slower by 14 to 21 times. On a
+30-second excerpt, where its own 7.8-second segment is not mostly padding, it
+measured 0.757 against this network's 0.030. A phone is several times slower
+than that desktop again, which puts a four-minute song somewhere between
+twelve and twenty-four minutes. The two-stem karaoke takes a minute and a half
+and that is already the slowest thing in the app.
 
-So this is the one that ships, and htdemucs stays a candidate for desktops.
+So this is the one that ships, and the slower kind stays a candidate for
+desktops.
 
 ### Why four and not five
 
@@ -181,10 +182,10 @@ above are within 1.5 dB of each other.
 ### One thing worth knowing before you use it
 
 The drums stem is a *kit* drum stem. On a controlled tabla-and-piano mix at
-equal level, almost none of the tabla arrived in it - it went to "other".
-htdemucs split it better, about a third into drums, but neither model treats a
-tabla as a drum, because neither was trained on one. If you are separating
-Indian music, the fourth stem is where the percussion is.
+equal level, almost none of the tabla arrived in it - it went to "other". The
+slower model above split it better, about a third into drums, but neither
+treats a tabla as a drum, because neither was trained on one. If you are
+separating Indian music, the fourth stem is where the percussion is.
 
 ### What is in it
 
@@ -254,28 +255,13 @@ line instead of a piano part moved onto a violin.
 None of these are recorded from real instruments either. I generate every
 note, so again there's no sample library in here.
 
-## `upstream/`
-
-[`upstream/`](upstream) holds the full source of the projects these models
-come from, one folder each, together with their licences and copyright lines.
-
-Same reason as the releases: if one of those repos disappears, everything
-needed to explain and rebuild what I release here is still here. A link only
-works for as long as someone else keeps it working.
-
-These are reference copies. The app never reads them and nothing here is built
-from them.
-
-Each folder is an unmodified tarball, unpacked with nothing added, removed or
-edited. The checksums are in [`LICENSES.md`](LICENSES.md) if you want to check
-a copy instead of trusting it.
-
 ## Credits and licences
 
 The releases here are my work: the ONNX exports, the quantisation, the sample
-generation and the testing. The models underneath them are not, and the
-licences, with the copyright lines, are in [`LICENSES.md`](LICENSES.md).
+generation and the testing. The separation networks underneath two of them are
+not, and their licences, with the copyright lines, are in
+[`LICENSES.md`](LICENSES.md).
 
-MIT asks for one thing back, that the copyright notice stays with the code. It
-does, in that file, in every folder under `upstream/`, and inside the
-`twostem-v1` and `fourstem-v1` archives themselves.
+MIT asks for one thing back, that the copyright notice travels with the thing
+it covers. It does, in that file and inside the `twostem-v1` and `fourstem-v1`
+archives themselves.

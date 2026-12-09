@@ -1,17 +1,21 @@
 # Licences
 
-Licences for the work I redistribute here.
+The exports, the quantisation, the sample generation and the testing in this
+repository are mine. The separation networks underneath two of the releases
+are not: they are MIT licensed, and MIT asks for one thing back - that the
+copyright notice travels with the thing it covers.
 
-A copy of each project's source is in this repo under
-[`upstream/`](upstream). Nothing is fetched from anywhere else, so the repo
-works on its own.
+So it does. Both notices are below, and the first of them is also inside the
+`twostem-v1` and `fourstem-v1` archives as a `LICENSE` file, next to the
+model. Without them the copies here would not be licensed at all, which is
+the only reason this file exists.
 
-The copyright lines below have to stay. That is the one thing MIT asks for,
-and without them the copies here aren't licensed at all.
+Nothing here is relicensed by sitting in my repository.
 
-## Spleeter (Deezer SA)
+## The separation networks
 
-In this repository: [`upstream/spleeter`](upstream/spleeter)
+Covers the model in `twostem-v1`, `fourstem-v1`, and the two earlier releases
+that hold the same weights under their old file names.
 
 ```
 MIT License
@@ -37,12 +41,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Spleeter TensorFlow Lite conversion (Jinay Patel)
+## The TensorFlow Lite conversion
 
-In this repository: [`upstream/spleeter-tflite`](upstream/spleeter-tflite)
-
-This is the work that produced `2stems.tflite`, the file the app actually
-runs for karaoke.
+Covers the `.tflite` file in `karaoke-v1`, the one the Android build runs.
 
 ```
 MIT License
@@ -68,30 +69,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Pop2Piano (Jongho Choi, Kyogu Lee)
+## The piano model
 
-In this repository: [`upstream/pop2piano`](upstream/pop2piano)
+No licence is published for the network behind `piano-v2`. There is no
+`LICENSE` file and no licence field on its model card, so there is no
+copyright line to copy and none of the permissions above apply to it.
 
-There's no licence published for this one. No `LICENSE` file in the repo and
-nothing on the Hugging Face page, so there's no copyright line to copy and
-none of the MIT permissions above apply.
-
-So the ONNX export in `piano-v1` and the source copy are both here **without
-permission**, which I've asked for. I keep them here so this repo doesn't
-break if the original moves or goes away. Being here doesn't relicense
-anything. If the authors ask, the release and the source copy both come
-down.
-
-## Verifying the copies
-
-Each folder is a tarball unpacked with nothing added, removed or edited.
-Here are the checksums if you want to check instead of trusting me:
-
-| Tree | Taken from | SHA-256 of the tarball |
-|---|---|---|
-| `upstream/spleeter` | release tarball | `fbe3bfd6a7ad79ebe77c14e3f24df9ab7b502c2f47e41069ff00f99b4e50a576` |
-| `upstream/spleeter-tflite` | release tarball | `4afdf8a0a2de988e7d848078bc203455ae789b460f934842a6f572cfd7cb7e87` |
-| `upstream/pop2piano` | commit `f218c094c3e185d43fa700ed5724cc616be5608f` | `a70db6d90fe4c4186166d05b5af90da46b20db05d30a8b522909b136afab8a01` |
-
-Pop2Piano has no releases, so that one is a commit tarball rather than a tag.
-It's whatever `main` pointed at when I took the copy.
+The export and the quantisation are mine; the weights are not, and nothing
+grants permission to redistribute them. I have asked for that permission. If
+the authors ask for it to come down, it comes down.

@@ -18,7 +18,8 @@ downloads from here and nowhere else.
 | [`piano-v2`](../../releases/tag/piano-v2) | `piano-cover-int8.zip` | 56.43 MB | Piano cover |
 | [`piano-v1`](../../releases/tag/piano-v1) | the same files, earlier archive name | 56.43 MB | Piano cover, for builds released before `piano-v2` |
 | [`karaoke-v1`](../../releases/tag/karaoke-v1) | `2stems.tar.gz` | 146 MB | Karaoke on Android |
-| [`karaoke-onnx-v1`](../../releases/tag/karaoke-onnx-v1) | `2stems-onnx.tar.gz` | 73 MB | Karaoke everywhere else |
+| [`twostem-v1`](../../releases/tag/twostem-v1) | `twostem-onnx.tar.gz` | 73 MB | Karaoke everywhere else |
+| [`karaoke-onnx-v1`](../../releases/tag/karaoke-onnx-v1) | the same model, earlier file name | 73 MB | Karaoke elsewhere, for builds released before `twostem-v1` |
 | [`fourstem-v1`](../../releases/tag/fourstem-v1) | `fourstem-onnx.tar.gz` | 139 MB | Four stems with a fader on each |
 | [`karaoke-4stem-v1`](../../releases/tag/karaoke-4stem-v1) | `4stems-onnx.tar.gz` | 139 MB | The same four stems, for builds released before `fourstem-v1` |
 | [`instruments-v1`](../../releases/tag/instruments-v1) | seven `*_pack.zip` | 0.50 - 4.45 MB each | Guitar, harp, music box, violin, cello, flute, organ |
@@ -98,12 +99,16 @@ needs an extra set of TensorFlow operators which, in practice, you only get on
 Android. So karaoke was an Android-only feature, not because the separation
 needs a phone, but because of where the spectrogram was being worked out.
 
-`karaoke-onnx-v1` moves that line. It is the separation network on its own,
+`twostem-v1` moves that line. It is the separation network on its own,
 converted to ONNX from the TensorFlow model that sits in the same `karaoke-v1`
 archive, which is the model the `.tflite` was made from. The spectrogram is
 worked out by the app instead, so the model runs anywhere. It is also 73 MB
 against 146 MB, because the archive it came from carries the model twice and
 this one carries it once.
+
+`karaoke-onnx-v1` is the same model under its previous file name, kept for
+builds released before `twostem-v1`. Same length, same sha256; only the name,
+the manifest's `format` string and the added `LICENSE` differ.
 
 `manifest.json` ships beside it with everything the app needs either side of
 the model: the window length and hop, the 1024 bins the network is given, the
@@ -133,9 +138,11 @@ replaces, so there is nothing to buy with the risk.
 ### Licence
 
 MIT, for the network and for the TensorFlow Lite conversion it came through.
-Both notices, with their copyright lines, are in [`LICENSES.md`](LICENSES.md).
-The ONNX conversion is mine and changes nothing about that: it is the same
-model, in a different file format.
+Both notices, with their copyright lines, are in [`LICENSES.md`](LICENSES.md),
+and the first of them is inside the `twostem-v1` archive as well, next to the
+model, so the notice travels with the thing it covers. The ONNX conversion is
+mine and changes nothing about that: it is the same model, in a different file
+format.
 
 ## Four stems
 
@@ -271,4 +278,4 @@ licences, with the copyright lines, are in [`LICENSES.md`](LICENSES.md).
 
 MIT asks for one thing back, that the copyright notice stays with the code. It
 does, in that file, in every folder under `upstream/`, and inside the
-`fourstem-v1` archive itself.
+`twostem-v1` and `fourstem-v1` archives themselves.

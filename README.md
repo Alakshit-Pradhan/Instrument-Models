@@ -6,21 +6,29 @@ None of this ships inside the app. The app downloads what it needs the first
 time you use a feature and unpacks it on your device, so the install stays
 small and you only pay for the features you actually open.
 
-I host all of it here on purpose. The karaoke model used to be downloaded
-from someone else's repo. If that tag had ever been deleted or moved, karaoke
-would have broken for everyone who already had the app installed. Now the app
+I host all of it here on purpose. The karaoke model used to be downloaded from
+someone else's repo. If that tag had ever been deleted or moved, karaoke would
+have broken for everyone who already had the app installed. Now the app
 downloads from here and nowhere else.
 
 ## Releases
 
 | Tag | Files | Size | Used for |
 |---|---|---|---|
-| [`piano-v1`](../../releases/tag/piano-v1) | `pop2piano-int8.zip` | 56.43 MB | Piano cover |
+| [`piano-v2`](../../releases/tag/piano-v2) | `piano-cover-int8.zip` | 56.43 MB | Piano cover |
+| [`piano-v1`](../../releases/tag/piano-v1) | the same files, earlier archive name | 56.43 MB | Piano cover, for builds released before `piano-v2` |
 | [`karaoke-v1`](../../releases/tag/karaoke-v1) | `2stems.tar.gz` | 146 MB | Karaoke on Android |
 | [`karaoke-onnx-v1`](../../releases/tag/karaoke-onnx-v1) | `2stems-onnx.tar.gz` | 73 MB | Karaoke everywhere else |
-| [`karaoke-4stem-v1`](../../releases/tag/karaoke-4stem-v1) | `4stems-onnx.tar.gz` | 139 MB | Four stems with a fader on each |
+| [`fourstem-v1`](../../releases/tag/fourstem-v1) | `fourstem-onnx.tar.gz` | 139 MB | Four stems with a fader on each |
+| [`karaoke-4stem-v1`](../../releases/tag/karaoke-4stem-v1) | `4stems-onnx.tar.gz` | 139 MB | The same four stems, for builds released before `fourstem-v1` |
 | [`instruments-v1`](../../releases/tag/instruments-v1) | seven `*_pack.zip` | 0.50 - 4.45 MB each | Guitar, harp, music box, violin, cello, flute, organ |
+| [`instruments-v2`](../../releases/tag/instruments-v2) | fifteen `*_pack.zip` | - | Fifteen more instruments |
+| [`percussion-v1`](../../releases/tag/percussion-v1) | `*_pack.zip` | - | Percussion |
 | [`percussion-v2`](../../releases/tag/percussion-v2) | three `*_pack.zip` | 0.37 - 1.80 MB each | Tabla, dholak, drums |
+
+Nothing here is ever deleted, only superseded. An app that is already on
+somebody's phone downloads from the tag it was built against, and a tag that
+disappears breaks it.
 
 ## Piano cover
 
@@ -34,8 +42,8 @@ downloads from here and nowhere else.
 | `piano_pack.json` | 4.1 KB | which pitch each sample was recorded at |
 | `piano_pack.pcm` | 5.0 MB | the piano samples, 22.05 kHz mono |
 
-The model is Pop2Piano, exported to ONNX and quantised to int8. I didn't train
-it. What I did here is the export, the quantisation and the testing below.
+The model turns a song into a piano arrangement. I didn't train it. What I did
+here is the export to ONNX, the quantisation and the testing below.
 
 ### Why int8 per-channel
 
@@ -57,13 +65,19 @@ so that's the one I shipped. Both are a quarter the size of fp32.
 a struck-string model, so there's no sample library in here and no sample
 licence to worry about.
 
+`piano-v2` holds the same five files under an archive name of this project's
+own. The names inside did not change, so an install made from `piano-v1` is
+already complete and nothing re-downloads.
+
 ### Licence
 
-Pop2Piano doesn't publish a licence. There's no `LICENSE` file in its repo and
-no licence on its Hugging Face page, so there's nothing granting permission to
+This model publishes no licence. There's no `LICENSE` file in its repository
+and none on its model page, so there's nothing granting permission to
 redistribute it. The ONNX files and the copy of the source under
 [`upstream/`](upstream) are both here without that permission, and I've asked
-for it.
+for it. Its authors are named in `piano_model.json` inside the archive and in
+[`LICENSES.md`](LICENSES.md), because a model nobody has licensed is the last
+thing that should look like mine.
 
 Nothing here is relicensed by sitting in my repo. If one of the authors wants
 it gone, open an issue and I'll take the release and the source down together.
@@ -73,9 +87,9 @@ it gone, open an issue and I'll take the release and the source down together.
 The same separation, released twice, because one form of it only runs on
 phones.
 
-`karaoke-v1` is the Spleeter TensorFlow Lite archive at v2.3, unchanged, just
-hosted here instead of pulled from upstream. The app reads
-`models/2stems/2stems.tflite` out of it on Android.
+`karaoke-v1` is a TensorFlow Lite archive, unchanged, just hosted here instead
+of pulled from upstream. The app reads `models/2stems/2stems.tflite` out of it
+on Android.
 
 ### Why there is a second one
 
@@ -118,15 +132,17 @@ replaces, so there is nothing to buy with the risk.
 
 ### Licence
 
-Spleeter and the TensorFlow Lite conversion are both MIT licensed. Both
-licences are in [`LICENSES.md`](LICENSES.md). The ONNX conversion is mine and
-changes nothing about that: it is the same model, in a different file format.
+MIT, for the network and for the TensorFlow Lite conversion it came through.
+Both notices, with their copyright lines, are in [`LICENSES.md`](LICENSES.md).
+The ONNX conversion is mine and changes nothing about that: it is the same
+model, in a different file format.
 
 ## Four stems
 
-`karaoke-4stem-v1` is Spleeter's four-stem network - vocals, drums, bass and
-everything else - converted to ONNX the same way the two-stem one was, so
-there is a level on each instead of a voice and a backing.
+`fourstem-v1` is a four-stem network - vocals, drums, bass and everything else
+- converted to ONNX the same way the two-stem one was, so there is a level on
+each instead of a voice and a backing. `karaoke-4stem-v1` is the same network
+under its previous file name, kept for builds released before this one.
 
 ### Why this one and not a better model
 
@@ -135,12 +151,12 @@ ground-truth stems, on a 16-thread desktop CPU:
 
 | model | vocals | drums | bass | other | mean | realtime factor |
 |---|---|---|---|---|---|---|
-| Spleeter 4stems | 5.41 | 4.86 | 4.56 | 3.88 | **4.68 dB** | **0.055** |
+| this one | 5.41 | 4.86 | 4.56 | 3.88 | **4.68 dB** | **0.055** |
 | htdemucs | 8.78 | 8.68 | 9.96 | 6.55 | **8.49 dB** | 1.158 |
 
 htdemucs is better by 3.8 dB and slower by 14 to 21 times. On a 30-second
 excerpt, where its own 7.8-second segment is not mostly padding, it measured
-0.757 against Spleeter's 0.030. A phone is several times slower than that
+0.757 against this network's 0.030. A phone is several times slower than that
 desktop again, which puts a four-minute song somewhere between twelve and
 twenty-four minutes. The two-stem karaoke takes a minute and a half and that
 is already the slowest thing in the app.
@@ -150,10 +166,10 @@ So this is the one that ships, and htdemucs stays a candidate for desktops.
 ### Why four and not five
 
 I tried five-stem before and took it out: its "other" came back as a smear.
-That is not a general fact about Spleeter, it is specific to five - five
-splits a piano head off and "other" is left holding whatever that head failed
-to claim. There is no piano head in four, and the four scores above are within
-1.5 dB of each other.
+That is not a general fact about this family of networks, it is specific to
+five - five splits a piano head off and "other" is left holding whatever that
+head failed to claim. There is no piano head in four, and the four scores
+above are within 1.5 dB of each other.
 
 ### One thing worth knowing before you use it
 
@@ -166,9 +182,9 @@ Indian music, the fourth stem is where the percussion is.
 ### What is in it
 
 The U-Net stack on its own: a magnitude spectrogram in at `[1, 512, 1024, 2]`,
-four sigmoid masks out. The transform is left to whoever calls it, which is why
-this runs everywhere rather than on Android only - the reason the two-stem
-model needed two releases is in the section below.
+four sigmoid masks out. The transform is left to whoever calls it, which is
+why this runs everywhere rather than on Android only - the reason the two-stem
+model needed two releases is in the section above.
 
 The mask covers the lowest 1024 of 2049 bins, so everything above about 11 kHz
 is gone from every stem. Four stems at full level do not add back up to the
@@ -182,6 +198,10 @@ conversion script checks it every run and refuses to pack a model that fails,
 because a graph this size can convert without any error and still be wrong in
 one branch.
 
+`fourstem-v1` and `karaoke-4stem-v1` hold the same weights. Same file length,
+and six differing bytes, all of them inside the ONNX `doc_string` - a
+description field no runtime reads.
+
 I also built float16 and int8 and am shipping neither:
 
 | build | size | mean SDR | realtime factor |
@@ -192,17 +212,18 @@ I also built float16 and int8 and am shipping neither:
 
 float16 costs nothing in quality - identical to two decimal places on every
 stem - and is exactly half the size, but it is 2.3x slower, because ONNX
-Runtime's CPU provider casts back to float32 at every operator. If a phone runs
-out of memory rather than patience, that is the build to ask me for. int8 is
-both worse and bigger than float16, because the decoder is `ConvTranspose` and
-dynamic quantisation leaves those alone.
+Runtime's CPU provider casts back to float32 at every operator. If a phone
+runs out of memory rather than patience, that is the build to ask me for. int8
+is both worse and bigger than float16, because the decoder is `ConvTranspose`
+and dynamic quantisation leaves those alone.
 
 ### Licence
 
-Spleeter is MIT, and the `4stems.tar.gz` checkpoint this came from is a release
-asset of that same MIT repository. The licence is in
-[`LICENSES.md`](LICENSES.md). The ONNX conversion is mine and changes nothing
-about that: same model, different file format.
+MIT. The notice, with its copyright line, is in [`LICENSES.md`](LICENSES.md).
+`fourstem-v1` carries a copy of it inside the archive as well, next to the
+model, so the notice travels with the thing it covers rather than staying on a
+web page. The ONNX conversion is mine and changes nothing about that: same
+model, different file format.
 
 ## The other instruments
 
@@ -229,13 +250,7 @@ note, so again there's no sample library in here.
 ## `upstream/`
 
 [`upstream/`](upstream) holds the full source of the projects these models
-come from.
-
-| Folder | Project | Licence |
-|---|---|---|
-| [`spleeter`](upstream/spleeter) | Spleeter | MIT |
-| [`spleeter-tflite`](upstream/spleeter-tflite) | Spleeter TensorFlow Lite conversion | MIT |
-| [`pop2piano`](upstream/pop2piano) | Pop2Piano | none published |
+come from, one folder each, together with their licences and copyright lines.
 
 Same reason as the releases: if one of those repos disappears, everything
 needed to explain and rebuild what I release here is still here. A link only
@@ -254,5 +269,6 @@ The releases here are my work: the ONNX exports, the quantisation, the sample
 generation and the testing. The models underneath them are not, and the
 licences, with the copyright lines, are in [`LICENSES.md`](LICENSES.md).
 
-MIT asks for one thing back, that the copyright notice stays with the code.
-It does, in that file and in every folder under `upstream/`.
+MIT asks for one thing back, that the copyright notice stays with the code. It
+does, in that file, in every folder under `upstream/`, and inside the
+`fourstem-v1` archive itself.
